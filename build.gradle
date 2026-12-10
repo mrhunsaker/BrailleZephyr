@@ -18,22 +18,23 @@ buildscript {
         mavenCentral()
     }
     dependencies {
-        classpath("net.java.dev.jna:jna:5.14.0")
+        classpath("net.java.dev.jna:jna:5.17.0")
     }
 }
 
 import com.sun.jna.Platform as JnaPlatform
 import org.panteleyev.jpackage.ImageType
+import org.panteleyev.jpackage.JPackageTask
 
 plugins {
     id "java"
     id "application"
     id "maven-publish"
-    id "org.panteleyev.jpackageplugin" version "1.6.0"
+    id "org.panteleyev.jpackageplugin" version "2.1.1"
 }
 
 compileJava {
-    options.release = 17
+    options.release = 25
 }
 
 group = "org.aph.braillezephyr"
@@ -74,7 +75,7 @@ if (JnaPlatform.isIntel()) {
     throw new RuntimeException("Unsupported architecture")
 }
 
-String swtVersion = "3.124.+"
+String swtVersion = "3.130.0"
 String swtPlatform = "${swtOS}.${swtArch}"
 if (JnaPlatform.isMac()) {
     application.applicationDefaultJvmArgs.add("-XstartOnFirstThread")
@@ -88,8 +89,23 @@ configurations.configureEach {
     }
 }
 
+configurations {
+    swtLinuxX86_64
+    swtLinuxAarch64
+    swtWinX86_64
+    swtWinAarch64
+    swtMacX86_64
+    swtMacAarch64
+}
+
 dependencies {
     implementation("org.eclipse.platform:org.eclipse.swt:${swtVersion}")
+    swtLinuxX86_64("org.eclipse.platform:org.eclipse.swt.gtk.linux.x86_64:${swtVersion}")
+    swtLinuxAarch64("org.eclipse.platform:org.eclipse.swt.gtk.linux.aarch64:${swtVersion}")
+    swtWinX86_64("org.eclipse.platform:org.eclipse.swt.win32.win32.x86_64:${swtVersion}")
+    swtWinAarch64("org.eclipse.platform:org.eclipse.swt.win32.win32.aarch64:${swtVersion}")
+    swtMacX86_64("org.eclipse.platform:org.eclipse.swt.cocoa.macosx.x86_64:${swtVersion}")
+    swtMacAarch64("org.eclipse.platform:org.eclipse.swt.cocoa.macosx.aarch64:${swtVersion}")
 }
 
 ext.defaultManifest = java.manifest {
@@ -103,6 +119,36 @@ tasks.jar {
     }
 
     archiveBaseName = "BrailleZephyr"
+}
+
+[[task: "linux64Jar", classifier: "linux-x86_64", config: configurations.swtLinuxX86_64, swtOs: "linux", swtArch: "x86_64"],
+ [task: "linuxArm64Jar", classifier: "linux-aarch64", config: configurations.swtLinuxAarch64, swtOs: "linux", swtArch: "aarch64"],
+ [task: "win64Jar", classifier: "win-x86_64", config: configurations.swtWinX86_64, swtOs: "win32", swtArch: "x86_64"],
+ [task: "winArm64Jar", classifier: "win-aarch64", config: configurations.swtWinAarch64, swtOs: "win32", swtArch: "aarch64"],
+ [task: "macxJar", classifier: "macosx-x86_64", config: configurations.swtMacX86_64, swtOs: "macosx", swtArch: "x86_64"],
+ [task: "macArmJar", classifier: "macosx-aarch64", config: configurations.swtMacAarch64, swtOs: "macosx", swtArch: "aarch64"]].each { platform ->
+    tasks.register(platform.task, Jar) {
+        group = "build"
+        description = "Builds a self-contained jar for ${platform.classifier}."
+        archiveBaseName = "BrailleZephyr"
+        archiveClassifier = platform.classifier
+        manifest = project.java.manifest {
+            from(defaultManifest)
+            attributes("SWT-OS": platform.swtOs, "SWT-Arch": platform.swtArch)
+        }
+        from(sourceSets.main.output)
+        dependsOn(platform.config)
+        from({ platform.config.collect { zipTree(it) } }) {
+            exclude("META-INF/*.SF", "META-INF/*.DSA", "META-INF/*.RSA", "META-INF/*.EC")
+        }
+        duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    }
+}
+
+tasks.register("allJars") {
+    group = "build"
+    description = "Builds self-contained jars for all supported platforms."
+    dependsOn(tasks.withType(Jar))
 }
 
 tasks.register("copyDependencies", Copy) {
@@ -146,8 +192,67 @@ run {
     systemProperties["braillezephyr.version"] = version
 }
 
+tasks.register("appImageJpackage", JPackageTask) {
+    group = "build"
+    description = "Builds a jpackage application image for AppImage packaging."
+    dependsOn("build", "copyDependencies", "copyJar")
+    verbose = true
+    input = "${layout.buildDirectory.get()}/jpackage-app"
+    destination = "${layout.buildDirectory.get()}/appimage"
+    type = ImageType.APP_IMAGE
+    appName = "BrailleZephyr"
+    appVersion = version
+    vendor = "American Printing House for the Blind"
+    mainJar = tasks.jar.archiveFileName.get()
+    mainClass = application.mainClass.get()
+    javaOptions = application.applicationDefaultJvmArgs.asList()
+    addModules = ["java.desktop"]
+}
+
+tasks.register("appImage", Exec) {
+    group = "build"
+    description = "Builds a Linux AppImage with appimagetool."
+    dependsOn("appImageJpackage")
+    onlyIf { JnaPlatform.getOSType() == JnaPlatform.LINUX }
+
+    def appDir = layout.buildDirectory.dir("appimage/BrailleZephyr")
+    def appImageFile = layout.buildDirectory.file("dist/BrailleZephyr-x86_64.AppImage")
+    inputs.dir(appDir)
+    outputs.file(appImageFile)
+
+    doFirst {
+        def dir = appDir.get().asFile
+
+        def appRun = new File(dir, "AppRun")
+        appRun.text = '''#!/bin/sh
+HERE="$(dirname "$(readlink -f "$0")")"
+exec "${HERE}/bin/BrailleZephyr" "$@"
+'''
+        appRun.setExecutable(true)
+
+        def desktop = new File(dir, "braillezephyr.desktop")
+        desktop.text = '''[Desktop Entry]
+Type=Application
+Name=BrailleZephyr
+Exec=BrailleZephyr
+Icon=braillezephyr
+Terminal=false
+Categories=Utility;Accessibility;
+'''
+
+        copy {
+            from("src/main/resources/icons/BrailleZephyr-icon-256x256.png")
+            into(dir)
+            rename { "braillezephyr.png" }
+        }
+    }
+
+    environment("ARCH", "x86_64")
+    commandLine("appimagetool", "--no-appstream", appDir.get().asFile.absolutePath, appImageFile.get().asFile.absolutePath)
+}
+
 tasks.wrapper {
-    gradleVersion = "8.5"
+    gradleVersion = "9.9.4"
 }
 
 repositories {
