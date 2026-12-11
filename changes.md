@@ -59,3 +59,4 @@ The build previously only produced a single local-platform jar plus a jpackage i
 - The published site lives at https://mrhunsaker.github.io/BrailleZephyr-NG/ and contains a home page, the user guide, the change log, and the API javadoc.
 - `README.md` Documentation section now links to the published site.
 - `upstream-issue.md` repository link updated for the rename to BrailleZephyr-NG.
+- `.github/workflows/gradle.yml` triggers updated from `master` to `main` after the repository rename (the default branch is now `main`).
