@@ -53,3 +53,10 @@ The build previously only produced a single local-platform jar plus a jpackage i
 
 ## Verification
 - First CI run failed because `gradle/actions/setup-gradle@v6` no longer supports the `arguments` parameter; the workflow was fixed to call `./gradlew` directly. Subsequent runs on this branch exercise the full build (JDK 25 + Gradle 9.9.4).
+
+## GitHub Pages documentation site
+- New `.github/workflows/docs.yml`: on every push to the main branch (and manual dispatch), it builds the javadoc, converts `README.md`, `docs/USER_GUIDE.md`, and `changes.md` to a styled HTML site with pandoc, and deploys it to GitHub Pages with `actions/deploy-pages`.
+- The published site lives at https://mrhunsaker.github.io/BrailleZephyr-NG/ and contains a home page, the user guide, the change log, and the API javadoc.
+- `README.md` Documentation section now links to the published site.
+- `upstream-issue.md` repository link updated for the rename to BrailleZephyr-NG.
+- `.github/workflows/gradle.yml` triggers updated from `master` to `main` after the repository rename (the default branch is now `main`).
