@@ -354,19 +354,16 @@ public class BZStyledText {
     }
 
     /**
-     * <p>
      * Returns the file name of the sound file used for the line margin bell.
      *
      * @return the current file name or <code>null</code> if none
      * @see #loadLineMarginFileName(String)
-     * </p>
      */
     public String getLineMarginFileName() {
         return lineMarginFileName;
     }
 
     /**
-     * <p>
      * Loads the sound file specified by fileName and uses it for the line
      * margin bell.
      *
@@ -376,7 +373,6 @@ public class BZStyledText {
      * @throws UnsupportedAudioFileException
      * @throws LineUnavailableException
      * @see #getLineMarginFileName()
-     * </p>
      */
     public void loadLineMarginFileName(String fileName) throws FileNotFoundException,
             IOException,
@@ -430,19 +426,16 @@ public class BZStyledText {
     }
 
     /**
-     * <p>
      * Returns the file name of the sound file used for the page margin bell.
      *
      * @return the current file name or <code>null</code> if none
      * @see #loadPageMarginFileName(String)
-     * </p>
      */
     public String getPageMarginFileName() {
         return pageMarginFileName;
     }
 
     /**
-     * <p>
      * Loads the sound file specified by fileName and uses it for the page
      * margin bell.
      *
@@ -452,7 +445,6 @@ public class BZStyledText {
      * @throws UnsupportedAudioFileException
      * @throws LineUnavailableException
      * @see #getPageMarginFileName()
-     * </p>
      */
     public void loadPageMarginFileName(String fileName) throws FileNotFoundException,
             IOException,
@@ -475,7 +467,6 @@ public class BZStyledText {
     }
 
     /**
-     * <p>
      * Loads the sound file specified by fileName and uses it for the line end
      * bell.
      *
@@ -485,7 +476,6 @@ public class BZStyledText {
      * @throws UnsupportedAudioFileException
      * @throws LineUnavailableException
      * @see #getLineEndFileName()
-     * </p>
      */
     public void loadLineEndFileName(String fileName) throws FileNotFoundException,
             IOException,
@@ -508,12 +498,10 @@ public class BZStyledText {
     }
 
     /**
-     * <p>
      * Returns the file name of the sound file used for the line end bell.
      *
      * @return the current file name or <code>null</code> if none
      * @see #loadLineEndFileName(String)
-     * </p>
      */
     public String getLineEndFileName() {
         return lineEndFileName;
