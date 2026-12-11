@@ -1,0 +1,87 @@
+name: Publish Docs to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'README.md'
+      - 'docs/**'
+      - 'changes.md'
+      - 'src/main/java/**'
+      - '.github/workflows/docs.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Build javadoc
+        run: ./gradlew javadoc
+
+      - name: Build docs site
+        run: |
+          mkdir -p site
+          cat > site/style.css <<'CSS'
+          :root { color-scheme: light dark; }
+          body { font-family: system-ui, sans-serif; max-width: 60rem; margin: 0 auto; padding: 0 1rem 3rem; line-height: 1.6; }
+          nav { padding: 0.75rem 0; border-bottom: 1px solid #8884; margin-bottom: 1.5rem; }
+          nav a { margin-right: 1.25rem; }
+          pre { background: #8881; padding: 0.75rem; overflow-x: auto; border-radius: 4px; }
+          code { background: #8881; padding: 0.1rem 0.3rem; border-radius: 3px; }
+          pre code { background: none; padding: 0; }
+          table { border-collapse: collapse; }
+          th, td { border: 1px solid #8886; padding: 0.35rem 0.6rem; text-align: left; }
+          img { max-width: 100%; }
+          CSS
+          cat > site/nav.html <<'NAV'
+          <nav>
+            <a href="index.html">Home</a>
+            <a href="user-guide.html">User Guide</a>
+            <a href="changes.html">Changes</a>
+            <a href="api/">API (javadoc)</a>
+          </nav>
+          NAV
+          pandoc README.md -s --metadata title="BrailleZephyr-NG" -c style.css --include-before-body=site/nav.html -o site/index.html
+          pandoc docs/USER_GUIDE.md -s --metadata title="BrailleZephyr-NG User Guide" -c style.css --include-before-body=site/nav.html -o site/user-guide.html
+          pandoc changes.md -s --metadata title="BrailleZephyr-NG Changes" -c style.css --include-before-body=site/nav.html -o site/changes.html
+          sed -i 's#docs/USER_GUIDE\.md#user-guide.html#g; s#\.\./README\.md#index.html#g' site/index.html site/user-guide.html site/changes.html
+          if [ -d build/docs/javadoc ]; then cp -r build/docs/javadoc site/api; fi
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

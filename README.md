@@ -2,6 +2,11 @@
 
 
 ## Documentation
+The documentation is published online at
+[https://mrhunsaker.github.io/BrailleZephyr-NG/](https://mrhunsaker.github.io/BrailleZephyr-NG/)
+(user guide, change log, and javadoc API reference).  It is rebuilt and
+deployed automatically on every push to the main branch.
+
 For instructions on installing and using BrailleZephyr, see the
 [User Guide](docs/USER_GUIDE.md).
 

@@ -66,8 +66,8 @@ six platform fat-jars).
 
 ## Notes
 
-- A working implementation of all of the above is available on the fork
-  branch `vibe/gradle-java25-3e1534` in
-  [mrhunsaker/BrailleZephyr](https://github.com/mrhunsaker/BrailleZephyr) and
-  can be referenced or cherry-picked for an upstream pull request.
+- A working implementation of all of the above is available in
+  [mrhunsaker/BrailleZephyr-NG](https://github.com/mrhunsaker/BrailleZephyr-NG)
+  (the original implementation lived on branch `vibe/gradle-java25-3e1534`)
+  and can be referenced or cherry-picked for an upstream pull request.
 - Full change details are in `changes.md` on that branch.
