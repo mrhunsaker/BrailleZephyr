@@ -60,14 +60,24 @@ jobs:
           <nav>
             <a href="index.html">Home</a>
             <a href="user-guide.html">User Guide</a>
+            <a href="building.html">Building</a>
+            <a href="contributing.html">Contributing</a>
+            <a href="code-style.html">Code Style</a>
+            <a href="security.html">Security</a>
+            <a href="conduct.html">Conduct</a>
             <a href="changes.html">Changes</a>
             <a href="api/">API (javadoc)</a>
           </nav>
           NAV
           pandoc README.md -s --metadata title="BrailleZephyr-NG" -c style.css --include-before-body=site/nav.html -o site/index.html
           pandoc docs/USER_GUIDE.md -s --metadata title="BrailleZephyr-NG User Guide" -c style.css --include-before-body=site/nav.html -o site/user-guide.html
+          pandoc docs/BUILDING.md -s --metadata title="Building and Packaging" -c style.css --include-before-body=site/nav.html -o site/building.html
+          pandoc CONTRIBUTING.md -s --metadata title="Contributing" -c style.css --include-before-body=site/nav.html -o site/contributing.html
+          pandoc docs/CODE_STYLE.md -s --metadata title="Code Style" -c style.css --include-before-body=site/nav.html -o site/code-style.html
+          pandoc SECURITY.md -s --metadata title="Security Policy" -c style.css --include-before-body=site/nav.html -o site/security.html
+          pandoc CODE_OF_CONDUCT.md -s --metadata title="Code of Conduct" -c style.css --include-before-body=site/nav.html -o site/conduct.html
           pandoc changes.md -s --metadata title="BrailleZephyr-NG Changes" -c style.css --include-before-body=site/nav.html -o site/changes.html
-          sed -i 's#docs/USER_GUIDE\.md#user-guide.html#g; s#\.\./README\.md#index.html#g' site/index.html site/user-guide.html site/changes.html
+          sed -i 's#docs/USER_GUIDE\.md#user-guide.html#g; s#docs/BUILDING\.md#building.html#g; s#docs/CODE_STYLE\.md#code-style.html#g; s#CONTRIBUTING\.md#contributing.html#g; s#SECURITY\.md#security.html#g; s#CODE_OF_CONDUCT\.md#conduct.html#g; s#\.\./README\.md#index.html#g' site/*.html
           if [ -d build/docs/javadoc ]; then cp -r build/docs/javadoc site/api; fi
 
       - name: Configure Pages

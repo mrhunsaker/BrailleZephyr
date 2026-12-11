@@ -63,3 +63,14 @@ The build previously only produced a single local-platform jar plus a jpackage i
 
 ## Pandoc install for the Pages build
 - The Pages workflow failed with `pandoc: command not found` on the ubuntu-26.04 runner image (pandoc is no longer preinstalled). Added an `Install pandoc` step (`sudo apt-get install -y pandoc`) before the site build in `.github/workflows/docs.yml`.
+
+## Documentation expansion and community files
+- New `docs/BUILDING.md`: complete build and packaging reference — prerequisites per OS, every Gradle task with its outputs, running from source, jpackage deep dive (options, customization, WiX EULA), AppImage build and appimagetool installation, CI artifacts and `gh run download`, advanced Gradle usage, and an eleven-row troubleshooting table.
+- Expanded `docs/USER_GUIDE.md`: explicit install steps per distribution (deb/rpm with the `/opt/braillezephyr` PATH note, AppImage with libfuse workaround, Windows, macOS unsigned-app note, running from jars), a getting-started walkthrough, and the page-layout/margin-bell settings with their defaults (40 chars per line, 25 lines per page).
+- New `docs/CODE_STYLE.md`: Java formatting/naming conventions, doclint-enforced javadoc rules, Gradle build conventions, documentation and git/commit conventions.
+- New `CONTRIBUTING.md`: ways to contribute, development setup, branch/PR workflow, PR guidelines, security reporting pointer, licensing.
+- New `SECURITY.md`: supported versions, private vulnerability reporting via GitHub security advisories, scope, artifact-download guidance.
+- New `CODE_OF_CONDUCT.md`: Contributor Covenant 2.1.
+- `README.md` restructured into a documentation hub: table linking every document, plus a condensed quick start pointing to BUILDING.md for the full reference.
+- `.github/workflows/docs.yml` publishes all new documents to the Pages site (nav now has Home, User Guide, Building, Contributing, Code Style, Security, Conduct, Changes, API).
+- `build.gradle`: restored two fixes that were lost in a merge — AppRun is set to mode 0755 via `Files.setPosixFilePermissions` (newer appimagetool rejects 0744), and the `appImage` task again fails with an actionable message when appimagetool is missing, honouring the `-Dappimagetool=/path/to/AppRun` override.
