@@ -60,7 +60,3 @@ The build previously only produced a single local-platform jar plus a jpackage i
 - `README.md` Documentation section now links to the published site.
 - `upstream-issue.md` repository link updated for the rename to BrailleZephyr-NG.
 - `.github/workflows/gradle.yml` triggers updated from `master` to `main` after the repository rename (the default branch is now `main`).
-
-## Javadoc fix for the Pages build
-- The `docs.yml` Pages workflow failed on `./gradlew javadoc`: Java 25 javadoc runs doclint by default, and six doc comments in `BZStyledText.java` had a `</p>` closing tag placed after `@return`/`@param`/`@throws`/`@see` block tags (`error: unexpected end tag: </p>`). Removed the paired `<p>`/`</p>` wrapper lines from those six comments (lines ~357-516) so doclint passes; doclint remains enabled for future comments.
-- `javadoc` added to the Linux CI job so doclint failures are caught on pull requests rather than only when the Pages workflow runs on main.
