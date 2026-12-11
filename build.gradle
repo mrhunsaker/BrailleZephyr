@@ -25,6 +25,8 @@ buildscript {
 import com.sun.jna.Platform as JnaPlatform
 import org.panteleyev.jpackage.ImageType
 import org.panteleyev.jpackage.JPackageTask
+import java.nio.file.Files
+import java.nio.file.attribute.PosixFilePermissions
 
 plugins {
     id "java"
@@ -220,7 +222,15 @@ tasks.register("appImage", Exec) {
     inputs.dir(appDir)
     outputs.file(appImageFile)
 
+    def appimagetoolCmd = providers.systemProperty("appimagetool").orElse("appimagetool")
+
     doFirst {
+        def probe = new ProcessBuilder("which", appimagetoolCmd.get())
+        probe.redirectErrorStream(true)
+        if (probe.start().waitFor() != 0) {
+            throw new GradleException("appimagetool not found. Install it (Debian/Ubuntu: apt install appimagetool; Fedora: dnf install appimagetool; RHEL: from EPEL, or see docs/BUILDING.md), or pass -Dappimagetool=/path/to/AppRun")
+        }
+
         def dir = appDir.get().asFile
 
         def appRun = new File(dir, "AppRun")
@@ -228,7 +238,7 @@ tasks.register("appImage", Exec) {
 HERE="$(dirname "$(readlink -f "$0")")"
 exec "${HERE}/bin/BrailleZephyr" "$@"
 '''
-        appRun.setExecutable(true)
+        Files.setPosixFilePermissions(appRun.toPath(), PosixFilePermissions.fromString("rwxr-xr-x"))
 
         def desktop = new File(dir, "braillezephyr.desktop")
         desktop.text = '''[Desktop Entry]
@@ -248,7 +258,7 @@ Categories=Utility;Accessibility;
     }
 
     environment("ARCH", "x86_64")
-    commandLine("appimagetool", "--no-appstream", appDir.get().asFile.absolutePath, appImageFile.get().asFile.absolutePath)
+    commandLine(appimagetoolCmd.get(), "--no-appstream", appDir.get().asFile.absolutePath, appImageFile.get().asFile.absolutePath)
 }
 
 tasks.wrapper {
