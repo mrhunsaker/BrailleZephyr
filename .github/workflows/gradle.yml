@@ -33,7 +33,7 @@ jobs:
     - name: Setup Gradle
       uses: gradle/actions/setup-gradle@v6
     - name: Build with Gradle
-      run: ./gradlew jpackage allJars
+      run: ./gradlew jpackage allJars javadoc
     - name: Install appimagetool
       run: |
         cd "$(mktemp -d)"
