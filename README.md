@@ -38,7 +38,7 @@ To build a native installer for the platform you are running on using jpackage:
 ```
 ./gradlew jpackage
 ```
-The resulting installer or application image is written to build/dist.  jpackage cannot cross-compile, so this only produces a distribution for the current operating system and architecture.  The CI workflow builds the Linux, Windows, and macOS installers, the Linux AppImage, and all platform jars automatically.
+The resulting installer or application image is written to build/dist.  jpackage cannot cross-compile, so this only produces a distribution for the current operating system and architecture.  On Windows, WiX 7 (and v6) requires accepting its OSMF EULA first (`wix.exe eula accept wix7`); see the [User Guide](docs/USER_GUIDE.md).  The CI workflow builds the Linux, Windows, and macOS installers, the Linux AppImage, and all platform jars automatically.
 
 On Linux you can also build an AppImage (requires appimagetool to be installed):
 ```
