@@ -1,4 +1,4 @@
-# BrailleZephyr
+# BrailleZephyr-NG
 
 
 ## Documentation
