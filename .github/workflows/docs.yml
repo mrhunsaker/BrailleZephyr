@@ -38,6 +38,9 @@ jobs:
       - name: Build javadoc
         run: ./gradlew javadoc
 
+      - name: Install pandoc
+        run: sudo apt-get update && sudo apt-get install -y pandoc
+
       - name: Build docs site
         run: |
           mkdir -p site
