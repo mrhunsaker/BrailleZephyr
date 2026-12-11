@@ -60,3 +60,6 @@ The build previously only produced a single local-platform jar plus a jpackage i
 - `README.md` Documentation section now links to the published site.
 - `upstream-issue.md` repository link updated for the rename to BrailleZephyr-NG.
 - `.github/workflows/gradle.yml` triggers updated from `master` to `main` after the repository rename (the default branch is now `main`).
+
+## Pandoc install for the Pages build
+- The Pages workflow failed with `pandoc: command not found` on the ubuntu-26.04 runner image (pandoc is no longer preinstalled). Added an `Install pandoc` step (`sudo apt-get install -y pandoc`) before the site build in `.github/workflows/docs.yml`.
